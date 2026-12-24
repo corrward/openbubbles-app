@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:math';
 
 import 'package:bluebubbles/app/components/custom_text_editing_controllers.dart';
@@ -76,7 +76,7 @@ class ChatCreatorState extends OptimizedState<ChatCreator> {
   bool iMessage = true;
   bool sms = false;
   int _selectionRevision = 0;
-  bool get _singlePhone => selectedContacts.length == 1 && selectedContacts.single.address.isPhoneNumber;
+  bool get _singlePhone => selectedContacts.isNotEmpty && selectedContacts.every((c) => c.address.isPhoneNumber);
   RecipientTransport? get _transport =>
       composerTransport(selectedContacts.map((c) => c.iMessage.value), singlePhone: _singlePhone);
 
@@ -527,21 +527,20 @@ class ChatCreatorState extends OptimizedState<ChatCreator> {
     if (_sendingSms) return;
     final composer = fakeController.value;
     final draft = composer?.textController ?? textController;
-    if (selectedContacts.length != 1 || !selectedContacts.single.address.isPhoneNumber) {
-      showSnackbar("SMS", "Choose one phone number to send an SMS.");
+    if (selectedContacts.isEmpty || !selectedContacts.every((c) => c.address.isPhoneNumber)) {
+      showSnackbar("SMS", "Choose phone numbers to send an SMS/MMS.");
       return;
     }
-    if (widget.initialAttachments.isNotEmpty || (composer?.pickedAttachments.isNotEmpty ?? false)) {
-      showSnackbar("SMS", "Remove attachments before sending an SMS.");
-      return;
-    }
+    final attachments = List<PlatformFile>.of(composer?.pickedAttachments ?? widget.initialAttachments);
     final body = draft.text;
-    if (body.trim().isEmpty) return;
-    final address = selectedContacts.single.address;
+    if (body.trim().isEmpty && attachments.isEmpty) return;
+    final addresses = selectedContacts.map((c) => c.address).toList();
     _sendingSms = true;
     try {
-      final chat = await localSms.startConversation(address);
-      await localSms.send(chat, body);
+      final chat = addresses.length == 1
+          ? await localSms.startConversation(addresses.single)
+          : await localSms.startGroupConversation(addresses);
+      await localSms.send(chat, body, attachments: attachments);
       if (!mounted) return;
       if (draft.text == body) draft.clear();
       if ((chat.textFieldText ?? "").isNotEmpty && draft.text.isEmpty) {
@@ -1084,11 +1083,11 @@ class ChatCreatorState extends OptimizedState<ChatCreator> {
                         initialAttachments: widget.initialAttachments,
                         transportLabel: localSms.available
                             ? _recipientLookups > 0
-                                ? "Checking recipient…"
+                                ? "Checking recipientâ€¦"
                                 : switch (_transport) {
                                     RecipientTransport.iMessage => 'iMessage',
                                     RecipientTransport.sms => 'SMS',
-                                    RecipientTransport.ask => 'Couldn’t check iMessage availability.',
+                                    RecipientTransport.ask => 'Couldnâ€™t check iMessage availability.',
                                     RecipientTransport.unavailable => selectedContacts.length > 1
                                         ? 'Group messages require iMessage for every recipient.'
                                         : 'iMessage is unavailable for this address.',
@@ -1341,3 +1340,5 @@ class ChatCreatorState extends OptimizedState<ChatCreator> {
     );
   }
 }
+
+

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:isolate';
 
 import 'package:audio_waveforms/audio_waveforms.dart';
@@ -262,10 +262,10 @@ class ConversationViewController extends StatefulController with GetSingleTicker
 
   Future<void> send(List<PlatformFile> attachments, AttributedBody text, String subject, String? replyGuid, int? replyPart, String? effectId, PayloadData? payload, bool isAudioMessage, DateTime? scheduledDate) async {
     if (chat.isLocalSms) {
-      if (attachments.isNotEmpty || subject.isNotEmpty || payload != null || isAudioMessage || scheduledDate != null) {
+      if (subject.isNotEmpty || payload != null || isAudioMessage || scheduledDate != null) {
         throw StateError("SMS supports plain text to one recipient.");
       }
-      await localSms.send(chat, text.string);
+      await localSms.send(chat, text.string, attachments: attachments);
       return;
     }
     sendFunc?.call(Tuple7(attachments, text, subject, replyGuid, replyPart, effectId, payload), isAudioMessage, scheduledDate);
@@ -352,3 +352,4 @@ class ConversationViewController extends StatefulController with GetSingleTicker
     }
   }
 }
+

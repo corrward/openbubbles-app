@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -317,7 +317,7 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
   Future<void> sendMessage({String? effect}) async {
     final text = controller.textController.text;
     if (chat.isLocalSms) {
-      if (_sendingSms || text.trim().isEmpty) return;
+      if (_sendingSms || (text.trim().isEmpty && controller.pickedAttachments.isEmpty)) return;
       _sendingSms = true;
       try {
         await controller.send(
@@ -451,7 +451,6 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
                     );
                   },
                 ),
-              if (!chat.isLocalSms)
               IconButton(
                 icon: Icon(
                   iOS
@@ -670,7 +669,7 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeIn,
               alignment: Alignment.bottomCenter,
-              child: chat.isLocalSms || !showAttachmentPicker
+              child: !showAttachmentPicker
                   ? SizedBox(width: ns.width(context))
                   : OptionalBackdrop(
                     child: AttachmentPicker(
@@ -1071,10 +1070,7 @@ class TextFieldComponentState extends State<TextFieldComponent> {
   }
 
   void onContentCommit(KeyboardInsertedContent content) async {
-    if (chat?.isLocalSms == true || widget.transportLabel == "SMS") {
-      showSnackbar("SMS", "SMS supports plain text.");
-      return;
-    }
+
     // Add some debugging logs
     Logger.info("[Content Commit] Keyboard received content");
     Logger.info("  -> Content Type: ${content.mimeType}");
@@ -1332,3 +1328,5 @@ class TextFieldComponentState extends State<TextFieldComponent> {
     return KeyEventResult.ignored;
   }
 }
+
+

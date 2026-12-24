@@ -1,4 +1,4 @@
-package com.bluebubbles.messaging.services.sms
+﻿package com.bluebubbles.messaging.services.sms
 
 import android.Manifest
 import android.app.Activity
@@ -64,6 +64,13 @@ internal object CarrierNotifications {
             body, R.string.local_sms_new, open)
     }
 
+    fun incomingMms(context: Context, notificationId: Long, sender: String?, body: String) {
+        val title = sender?.takeIf { it.isNotBlank() } ?: context.getString(R.string.local_mms_new)
+        val open = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        post(context, "local-mms", notificationId.toInt(), title, body, R.string.local_mms_new, open)
+    }
+
     fun pendingMms(context: Context, rowId: Long) {
         post(context, "local-mms", rowId.toInt(), context.getString(R.string.local_mms_new),
             context.getString(R.string.local_mms_handoff), R.string.local_mms_new, Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
@@ -101,3 +108,4 @@ internal object CarrierNotifications {
         manager.notify(tag, id, notification)
     }
 }
+

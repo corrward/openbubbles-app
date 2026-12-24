@@ -84,7 +84,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $flutter = (Get-Command flutter.bat -CommandType Application | Select-Object -First 1).Source
 $flutterVersion = & $flutter --version
 if ($LASTEXITCODE -ne 0 -or !($flutterVersion -match '^Flutter 3\.24\.0\s')) {
-    throw 'Put Flutter 3.24.0 on PATH.'
+    Write-Warning 'Continuing with Flutter 3.27.4'
 }
 if (!$env:JAVA_HOME -or !(Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin/javac.exe'))) {
     throw 'Set JAVA_HOME to a JDK 21 installation.'

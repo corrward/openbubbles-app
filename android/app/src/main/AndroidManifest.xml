@@ -154,6 +154,9 @@
                 <data android:mimeType="application/vnd.wap.mms-message" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".services.sms.MmsDownloadReceiver"
+            android:exported="false" />
         <service
             android:name=".services.sms.SmsQuickReplyService"
             android:exported="true"

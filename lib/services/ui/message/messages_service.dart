@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:bluebubbles/helpers/types/helpers/message_helper.dart';
 import 'package:bluebubbles/helpers/types/constants.dart';
@@ -275,3 +275,4 @@ class MessagesService extends GetxController {
     return completer.future;
   }
 }
+
