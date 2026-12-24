@@ -241,7 +241,7 @@ return;
       final since = full ? null : _lastQueryAt?.subtract(const Duration(minutes: 5));
       final rows = await _telephony.querySmsMessages(since: since);
       await _import(rows);
-      await _importMms(notify: !full);
+      await _importMms(notify: !full, since: full ? null : _lastQueryAt?.subtract(const Duration(minutes: 2)));
       _lastQueryAt = queriedAt;
 
       if (full) {
@@ -396,8 +396,8 @@ return;
     }
   }
 
-  Future<void> _importMms({bool notify = false}) async {
-    final messages = await _telephony.queryMessages(getMmsData: true, getMmsAddress: true);
+  Future<void> _importMms({bool notify = false, DateTime? since}) async {
+    final messages = await _telephony.queryMessages(getMmsData: true, getMmsAddress: true, mmsOnly: true, since: since);
     final mmsRows = messages.whereType<telephony.MmsMessage>().toList();
     if (mmsRows.isEmpty) return;
 
@@ -530,6 +530,7 @@ return;
     }
   }
 }
+
 
 
 
